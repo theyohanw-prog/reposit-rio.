@@ -112,8 +112,8 @@ Atualize a cada commit (troque ⬜ por ✅).
 | 1 | Campo 02 — Aprofundamento | 16/11 | ✅ | ✅ |
 | 2 | Registros dos Ciclos 05, 06, 07 e 08 | 21/11 | ⬜ | ⬜ |
 | 2 | Checkpoint Conceitual | 21/11 | ⬜ | ⬜ |
-| 2 | Campo 03 — Execução e desvios | 21/11 | ⬜ | ⬜ |
-| 2 | Campo 04 — Interação com IA | 21/11 | ⬜ | ⬜ |
+| 2 | Campo 03 — Execução e desvios | 21/11 | ✅ | ✅ |
+| 2 | Campo 04 — Interação com IA | 21/11 | ✅ | ✅ |
 | 3 | Registros dos Ciclos 09, 10, 11 e 12 | 26/11 | ⬜ | ⬜ |
 | 3 | Campo 05 — Revisão por pares nº 1 e nº 2 | 26/11 | ⬜ | ⬜ |
 | 3 | Campo 06 — Próximos passos | 26/11 | ⬜ | ⬜ |
@@ -354,18 +354,40 @@ Cada ciclo tem sua própria seção abaixo, já com o modelo. Se precisar de esp
 - Se for insatisfatório, você recebe **feedback escrito em até 48h** e deve ajustar a investigação antes da avaliação somativa.
 - Se o professor aplicar o Checkpoint via GitHub, use o arquivo abaixo **só durante os 20 minutos**, com um único commit ao final.
 
-**Campo 03 — Execução e desvios** · *sábado 21/11, 23h59*
-- **3a.** Pelo menos **2 achados** que mudaram sua compreensão do problema, cada um com o **objeto de conhecimento** associado.
-- **3b.** Pelo menos **1 desvio** em relação ao Campo 02 (o que você planejou e não aconteceu) e a **causa técnica** — não vale "falta de tempo".
-- **3c.** Pelo menos **1 decisão de ajuste**, com justificativa e **fonte**, e o objeto de conhecimento mobilizado.
+## Campo 03
 
-**Campo 04 — Interação com IA** · *sábado 21/11, 23h59 · obrigatório e avaliado*
-- Registre **pelo menos uma** interação real com uma IA sobre o seu CRUD.
-- **4b.** Transcreva a pergunta **na íntegra** (copie e cole).
-- **4c.** Resuma a resposta em **um parágrafo** com as suas palavras.
-- **4d.** O que você **aceitou**, ligando ao objeto de conhecimento.
-- **4e.** O que você **questionou ou descartou**, com **argumento técnico ou fonte** (teste, documentação, livro). Dica: **rode o código** que a IA sugeriu antes de decidir.
-- **Print sem análise crítica = devolução imediata.** Se você aceitou tudo, volte e procure o que verificar.
+**3a. Achados**
+1. **Listas paralelas dependem do índice.** Seis listas (`nomes`, `tipos`, `precos_venda`...) só fazem sentido juntas pela posição. Esquecer de atualizar uma delas desalinha os dados. *Objeto de conhecimento: estruturas de dados (listas vs. dicionários).*
+2. **A busca por nome não escala bem.** `in` + `.index()` percorre a lista inteira, enquanto o dicionário acessa pela chave diretamente (tabela hash). *Objeto: dicionários e complexidade de busca.*
+3. **`int(input())` quebra o programa com entrada inválida.** Digitar "abc" nos meses gera `ValueError`. *Objeto: tratamento de exceções e validação de entrada.*
+
+**3b. Desvio**
+Eu planejei manter as listas paralelas e só adicionar funções de cadastro e remoção. Isso não funcionou porque remover um imóvel exigia apagar a mesma posição em seis listas, e uma falha em qualquer uma delas deixava os dados desalinhados. A causa é técnica: o modelo de dados depende de índice. Por isso migrei para um dicionário aninhado.
+
+**3c. Decisão de ajuste**
+Troquei as listas paralelas por `propriedades = {nome: {tipo, metros_quadrados, preco_venda, preco_aluguel, status}}`. Justificativa: cada imóvel passa a ser um registro único, e o acesso é por chave, sem `pos`. Fonte: documentação oficial do Python, seção "Dictionaries" (docs.python.org/3/tutorial/datastructures.html#dictionaries). *Objeto: dicionários (mapeamentos) e iteração com `.items()`.*
+
+## Campo 04
+
+**4b. Pergunta na íntegra**
+
+> "Refatore esse código colocando os dados em dicionários"
+
+(Em seguida colei o código completo do Properstar, com as listas e o menu.)
+
+**4c. Resumo da resposta**
+A IA propôs um dicionário principal em que a chave é o nome do imóvel e o valor é outro dicionário com tipo, área, preços e status. Com isso, a busca ficou `nome in propriedades`, a listagem virou um `for ... in .items()`, e comprar ou alugar passou a alterar `dados["status"]` diretamente. O menu continuou igual, e a IA avisou que o `int(input())` ainda podia travar.
+
+**4d. O que aceitei**
+- Usar o nome como chave, o que eliminou `.index()` e `pos`. *Objeto: dicionários.*
+- Trocar o `while` com contador por `for nome, dados in propriedades.items()`. *Objeto: estruturas de repetição e iteração sobre mapeamentos.*
+- Alterar o status pelo dicionário do imóvel, sem manter listas sincronizadas. *Objeto: mutabilidade de objetos.*
+
+**4e. O que questionei ou descartei**
+- **Nome como chave:** nomes repetidos sobrescrevem um ao outro, e a busca diferencia maiúsculas de minúsculas ("casa verde" não acha "Casa Verde"). Verifiquei isso rodando o código. Uma solução seria usar um ID como chave ou normalizar com `.lower()`.
+- **`int(input())`:** testei digitando "abc" nos meses e o programa encerra com `ValueError`. Vou tratar com `try/except`. Fonte: documentação do Python, "Errors and Exceptions".
+- **Perda do índice `[i]`:** a listagem não mostra mais o número do imóvel. Se eu quiser seleção por número, preciso de `enumerate`.
+- **Escopo do CRUD:** o código só lê e atualiza o status. Não há cadastro nem exclusão de imóveis, então a refatoração sozinha não completa o CRUD. Os dados também ficam só em memória e se perdem ao fechar o programa.
 </details>
 
 ### 🧩 CHECKPOINT CONCEITUAL INDIVIDUAL
